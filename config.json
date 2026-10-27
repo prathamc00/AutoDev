@@ -1,0 +1,11 @@
+{
+  "owner": "prathamc00",
+  "max_repos_per_day": 1,
+  "max_codex_seconds": 600,
+  "max_changed_files": 12,
+  "allow_private_repos": false,
+  "allow_forks": false,
+  "allow_archived": false,
+  "auto_merge": false,
+  "mode": "dry_run"
+}

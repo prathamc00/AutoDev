@@ -39,10 +39,10 @@ for name, fn in [("groq",groq),("gemini",gemini)]:
     try:
         raw=fn().strip()
         if raw.startswith("```"):
-            raw=re.sub(r"^`{3}(?:json)?\\s*|\\s*`{3}$","",raw)
+            raw=raw.strip("`").removeprefix("json").strip()
         item=json.loads(raw)
         filename=item["filename"]
-        if not re.fullmatch(r"[a-z][a-z0-9_]{0,45}\\.py",filename):
+        if not re.fullmatch(r"[a-z][a-z0-9_]{0,45}[.]py",filename):
             raise ValueError("invalid filename")
         code=item["code"]
         if len(code)>30000 or len(code)<100: raise ValueError("invalid code size")

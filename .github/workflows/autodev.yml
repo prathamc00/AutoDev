@@ -1,21 +1,25 @@
-name: AutoDev manual smoke test
+name: AutoDev AI candidate (manual)
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  smoke:
+  generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - name: Verify configuration
-        run: |
-          python -m json.tool config.json >/dev/null
-          python - <<'PY'
-          import json
-          cfg=json.load(open('config.json'))
-          assert cfg['mode']=='dry_run'
-          assert cfg['auto_merge'] is False
-          print('AutoDev scaffold verified; no changes published.')
-          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate candidate (no execution or publishing)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/generate.py
+      - name: Upload candidate for manual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: autodev-candidate
+          path: candidate/
+          retention-days: 3

@@ -1,0 +1,21 @@
+name: AutoDev manual smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify configuration
+        run: |
+          python -m json.tool config.json >/dev/null
+          python - <<'PY'
+          import json
+          cfg=json.load(open('config.json'))
+          assert cfg['mode']=='dry_run'
+          assert cfg['auto_merge'] is False
+          print('AutoDev scaffold verified; no changes published.')
+          PY

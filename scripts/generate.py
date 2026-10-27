@@ -19,19 +19,20 @@ def request(url, headers, payload):
     except urllib.error.HTTPError as e:
         if e.code in (429, 500, 502, 503, 504):
             raise RuntimeError("provider temporarily unavailable ("+str(e.code)+")")
-        raise RuntimeError("provider error ("+str(e.code)+")")
+        raise RuntimeError("provider error ("+str(e.code)+") — check key permissions, model availability, and provider dashboard")
 
 def groq():
     key=os.environ.get("GROQ_API_KEY")
     if not key: raise RuntimeError("Groq key absent")
     r=request("https://api.groq.com/openai/v1/chat/completions",
               {"Authorization":"Bearer "+key},
-              {"model":"llama-3.3-70b-versatile","messages":[{"role":"user","content":prompt}],"temperature":0.5,"max_tokens":3000})
+              {"model":os.getenv("GROQ_MODEL","llama-3.3-70b-versatile"),"messages":[{"role":"user","content":prompt}],"temperature":0.5,"max_tokens":3000})
     return r["choices"][0]["message"]["content"]
 def gemini():
     key=os.environ.get("GEMINI_API_KEY")
     if not key: raise RuntimeError("Gemini key absent")
-    r=request("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    model=os.getenv("GEMINI_MODEL","gemini-2.5-flash")
+    r=request("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",
               {"x-goog-api-key":key},
               {"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"maxOutputTokens":3500,"temperature":0.5}})
     return "".join(p.get("text","") for p in r["candidates"][0]["content"]["parts"])
